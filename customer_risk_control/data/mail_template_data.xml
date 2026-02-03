@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Template para notificación de riesgo alto -->
+    <record id="email_template_high_risk_alert" model="mail.template">
+        <field name="name">Alerta de Cliente de Alto Riesgo</field>
+        <field name="model_id" ref="base.model_res_partner"/>
+        <field name="subject">🔴 ALERTA: Cliente de Alto Riesgo - {{ object.name }}</field>
+        <field name="email_from">{{ user.email_formatted }}</field>
+        <field name="email_to">{{ user.email }}</field>
+        <field name="body_html" type="html">
+<div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: 0 auto; background-color: #f8f9fa; padding: 20px;">
+    
+    <!-- Header -->
+    <div style="background: linear-gradient(135deg, #dc3545 0%, #c82333 100%); padding: 30px; border-radius: 10px 10px 0 0; text-align: center;">
+        <h1 style="color: white; margin: 0; font-size: 28px;">
+            ⚠️ ALERTA DE RIESGO ALTO
+        </h1>
+        <p style="color: white; margin: 10px 0 0 0; font-size: 16px; opacity: 0.9;">
+            Notificación de Control de Riesgo del Cliente
+        </p>
+    </div>
+
+    <!-- Content -->
+    <div style="background-color: white; padding: 30px; border-radius: 0 0 10px 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+        
+        <p style="font-size: 16px; color: #333; margin-bottom: 20px;">
+            <strong>Se ha detectado un cambio en el nivel de riesgo de un cliente:</strong>
+        </p>
+
+        <!-- Client Info Box -->
+        <div style="background-color: #fff3cd; border-left: 5px solid #ffc107; padding: 15px; margin: 20px 0; border-radius: 5px;">
+            <h3 style="margin: 0 0 10px 0; color: #856404;">
+                <i class="fa fa-user"></i> Información del Cliente
+            </h3>
+            <table style="width: 100%; border-collapse: collapse;">
+                <tr>
+                    <td style="padding: 5px 0; color: #856404; font-weight: bold;">Nombre:</td>
+                    <td style="padding: 5px 0; color: #333;">{{ object.name }}</td>
+                </tr>
+                <tr>
+                    <td style="padding: 5px 0; color: #856404; font-weight: bold;">NIT/ID:</td>
+                    <td style="padding: 5px 0; color: #333;">{{ object.vat or 'No registrado' }}</td>
+                </tr>
+                <tr>
+                    <td style="padding: 5px 0; color: #856404; font-weight: bold;">Email:</td>
+                    <td style="padding: 5px 0; color: #333;">{{ object.email or 'No registrado' }}</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Risk Info Box -->
+        <div style="background-color: #f8d7da; border-left: 5px solid #dc3545; padding: 15px; margin: 20px 0; border-radius: 5px;">
+            <h3 style="margin: 0 0 10px 0; color: #721c24;">
+                <i class="fa fa-exclamation-triangle"></i> Nivel de Riesgo Actual
+            </h3>
+            <div style="text-align: center; padding: 15px 0;">
+                <div style="font-size: 48px; font-weight: bold; color: #dc3545; margin-bottom: 10px;">
+                    {{ object.risk_level }}/100
+                </div>
+                <div style="background-color: #dc3545; color: white; padding: 10px 20px; border-radius: 25px; display: inline-block; font-weight: bold;">
+                    🔴 RIESGO ALTO
+                </div>
+            </div>
+            <p style="margin-top: 15px; color: #721c24; text-align: center; font-weight: bold;">
+                ⚠️ NO SE PODRÁN CONFIRMAR ÓRDENES DE VENTA
+            </p>
+        </div>
+
+        <!-- Actions Required -->
+        <div style="background-color: #d1ecf1; border-left: 5px solid #17a2b8; padding: 15px; margin: 20px 0; border-radius: 5px;">
+            <h3 style="margin: 0 0 10px 0; color: #0c5460;">
+                <i class="fa fa-tasks"></i> Acciones Requeridas
+            </h3>
+            <ul style="margin: 10px 0; padding-left: 20px; color: #0c5460;">
+                <li style="margin-bottom: 8px;">Revisar el historial crediticio del cliente</li>
+                <li style="margin-bottom: 8px;">Validar cartera pendiente y vencida</li>
+                <li style="margin-bottom: 8px;">Solicitar aprobación de gerencia comercial</li>
+                <li style="margin-bottom: 8px;">Actualizar el nivel de riesgo si las condiciones mejoran</li>
+            </ul>
+        </div>
+
+        <!-- Notes -->
+        <div style="margin-top: 25px; padding: 15px; background-color: #f8f9fa; border-radius: 5px;">
+            <p style="margin: 0; color: #6c757d; font-size: 14px;">
+                <strong>Nota:</strong> Esta es una notificación automática del sistema de Control de Riesgo del Cliente. 
+                Para más información, acceda a la ficha del cliente en el sistema ERP.
+            </p>
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <div style="text-align: center; padding: 20px; color: #6c757d; font-size: 12px;">
+        <p style="margin: 0;">
+            Sistema de Control de Riesgo | {{ user.company_id.name }}
+        </p>
+        <p style="margin: 5px 0 0 0;">
+            Este correo fue enviado automáticamente, por favor no responder.
+        </p>
+    </div>
+
+</div>
+        </field>
+    </record>
+
+</odoo>

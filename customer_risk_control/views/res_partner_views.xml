@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <record id="view_partner_form_risk_level" model="ir.ui.view">
+        <field name="name">res.partner.form.risk.level</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            
+            <xpath expr="//sheet" position="before">
+                <field name="risk_category" invisible="1"/>
+                <field name="is_company" invisible="1"/>
+                
+                <div class="alert alert-danger" role="alert" style="margin-bottom: 10px;"
+                     invisible="risk_category != 'high' or not is_company">
+                    <strong><i class="fa fa-ban"/> RIESGO ALTO: <field name="risk_description" readonly="1" class="oe_inline"/></strong>
+                </div>
+                
+                <div class="alert alert-warning" role="alert" style="margin-bottom: 10px;"
+                     invisible="risk_category != 'medium' or not is_company">
+                    <strong><i class="fa fa-exclamation-triangle"/> RIESGO MEDIO: <field name="risk_description" readonly="1" class="oe_inline"/></strong>
+                </div>
+                
+                <div class="alert alert-success" role="alert" style="margin-bottom: 10px;"
+                     invisible="risk_category != 'low' or not is_company">
+                    <strong><i class="fa fa-check-circle"/> RIESGO BAJO: <field name="risk_description" readonly="1" class="oe_inline"/></strong>
+                </div>
+            </xpath>
+
+            <xpath expr="//notebook" position="inside">
+                <page name="risk_level" string="Nivel de Riesgo" invisible="not is_company or parent_id != False">
+                    
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <div class="o_risk_level_header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 20px; border-radius: 10px; color: white; margin-bottom: 20px;">
+                                <div class="row">
+                                    <div class="col-md-8">
+                                        <h3 style="color: white; margin-bottom: 10px;">
+                                            <i class="fa fa-shield"/> Control de Riesgo del Cliente
+                                        </h3>
+                                        <p style="margin-bottom: 0; opacity: 0.9;">
+                                            Gestione el nivel de riesgo comercial del cliente para control de ventas
+                                        </p>
+                                    </div>
+                                    <div class="col-md-4 text-right">
+                                        <button name="action_view_risk_history" 
+                                                type="object" 
+                                                class="btn btn-light btn-sm"
+                                                invisible="risk_history_count == 0">
+                                            <i class="fa fa-history"/> Historial (<field name="risk_history_count"/>)
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <group>
+                        <group name="risk_level_main">
+                            <label for="risk_level" string="Nivel de Riesgo del Cliente"/>
+                            <div class="o_row">
+                                <field name="risk_level" class="oe_inline" style="font-size: 18px; font-weight: bold;"/>
+                                <span class="oe_inline" style="margin-left: 10px; font-size: 16px;">/ 100</span>
+                            </div>
+                            
+                            <label for="risk_level" string="Indicador Visual"/>
+                            <field name="risk_level" widget="progressbar" nolabel="1"/>
+
+                            <div class="mt-3">
+                                <h4>
+                                    <field name="risk_category" widget="badge"
+                                           decoration-danger="risk_category == 'high'"
+                                           decoration-warning="risk_category == 'medium'"
+                                           decoration-success="risk_category == 'low'"
+                                           style="font-size: 14px;"/>
+                                </h4>
+                            </div>
+
+                            <div class="alert alert-info mt-3" role="alert">
+                                <strong><i class="fa fa-info-circle"/> Guía de Niveles:</strong><br/>
+                                <div style="margin-top: 10px;">
+                                    <div style="margin-bottom: 5px;">
+                                        <span style="display: inline-block; width: 15px; height: 15px; background-color: #dc3545; border-radius: 50%; margin-right: 8px;"></span>
+                                        <strong>0 - 50:</strong> Riesgo Alto (Bloquea ventas)
+                                    </div>
+                                    <div style="margin-bottom: 5px;">
+                                        <span style="display: inline-block; width: 15px; height: 15px; background-color: #ffc107; border-radius: 50%; margin-right: 8px;"></span>
+                                        <strong>51 - 85:</strong> Riesgo Medio (Advertencia)
+                                    </div>
+                                    <div>
+                                        <span style="display: inline-block; width: 15px; height: 15px; background-color: #28a745; border-radius: 50%; margin-right: 8px;"></span>
+                                        <strong>86 - 100:</strong> Riesgo Bajo (Confiable)
+                                    </div>
+                                </div>
+                            </div>
+                        </group>
+
+                        <group name="risk_level_info">
+                            <field name="risk_notes" 
+                                   placeholder="Agregue notas sobre las razones del nivel de riesgo asignado..."
+                                   nolabel="1"/>
+                        </group>
+                    </group>
+
+                    <group string="Cambios Recientes" invisible="risk_history_count == 0">
+                         <field name="risk_history_ids" 
+                               nolabel="1" 
+                               context="{'tree_view_ref': 'customer_risk_control.view_customer_risk_history_tree'}"/>
+                    </group>
+
+                </page>
+            </xpath>
+
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_risk_history" 
+                        type="object" 
+                        class="oe_stat_button" 
+                        icon="fa-shield"
+                        invisible="not is_company or parent_id != False">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Nivel Riesgo</span>
+                        <span class="o_stat_value">
+                            <field name="risk_level" widget="statinfo"/>
+                        </span>
+                    </div>
+                </button>
+            </xpath>
+
+        </field>
+    </record>
+
+    <record id="view_partner_tree_risk_level" model="ir.ui.view">
+        <field name="name">res.partner.tree.risk.level</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="." position="inside">
+                <field name="risk_level" string="Riesgo" optional="show"/>
+                <field name="risk_category" widget="badge" optional="show"
+                       decoration-danger="risk_category == 'high'"
+                       decoration-warning="risk_category == 'medium'"
+                       decoration-success="risk_category == 'low'"
+                       decoration-muted="risk_category == 'not_set'"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_partner_kanban_risk_level" model="ir.ui.view">
+        <field name="name">res.partner.kanban.risk.level</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.res_partner_kanban_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//templates" position="inside">
+                <field name="risk_level"/>
+                <field name="risk_category"/>
+                <field name="risk_color"/>
+            </xpath>
+            <xpath expr="//field[@name='display_name']" position="after">
+                <div class="o_kanban_tags_section" t-if="record.risk_category.raw_value != 'not_set'" style="margin-top: 5px;">
+                    <span class="badge badge-pill" 
+                          t-attf-style="background-color: {{record.risk_color.value}}; color: white;">
+                        Riesgo: <t t-esc="record.risk_level.value"/>/100
+                    </span>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_partner_search_risk_level" model="ir.ui.view">
+        <field name="name">res.partner.search.risk.level</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_res_partner_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <filter name="risk_high" string="Riesgo Alto" 
+                        domain="[('risk_category', '=', 'high')]"/>
+                <filter name="risk_medium" string="Riesgo Medio" 
+                        domain="[('risk_category', '=', 'medium')]"/>
+                <filter name="risk_low" string="Riesgo Bajo" 
+                        domain="[('risk_category', '=', 'low')]"/>
+                <filter name="risk_not_set" string="Sin Configurar" 
+                        domain="[('risk_category', '=', 'not_set')]"/>
+                <separator/>
+                <group expand="0" string="Agrupar por">
+                    <filter name="group_risk_category" string="Categoría de Riesgo" 
+                            context="{'group_by': 'risk_category'}"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

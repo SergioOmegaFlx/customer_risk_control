@@ -1,0 +1,15 @@
+/* Estilos para el Widget de Riesgo */
+
+.o_risk_level_badge {
+    padding: 5px 10px;
+    border-radius: 15px;
+    font-weight: bold;
+    color: white;
+}
+
+.o_risk_progress_container {
+    width: 100%;
+    background-color: #e9ecef;
+    border-radius: 10px;
+    overflow: hidden;
+}

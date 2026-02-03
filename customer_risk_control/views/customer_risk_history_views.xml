@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_customer_risk_history_tree" model="ir.ui.view">
+        <field name="name">customer.risk.history.list</field>
+        <field name="model">customer.risk.history</field>
+        <field name="arch" type="xml">
+            <list string="Historial de Cambios de Riesgo" 
+                  create="false" 
+                  edit="false" 
+                  delete="false"
+                  decoration-success="risk_impact == 'improved'"
+                  decoration-danger="risk_impact == 'worsened'"
+                  decoration-muted="risk_impact == 'neutral'">
+                <field name="change_date" string="Fecha y Hora"/>
+                <field name="partner_id" string="Cliente"/>
+                <field name="old_value" string="Nivel Anterior"/>
+                <field name="old_category" widget="badge"
+                       decoration-danger="old_category == 'high'"
+                       decoration-warning="old_category == 'medium'"
+                       decoration-success="old_category == 'low'"
+                       decoration-muted="old_category == 'not_set'"/>
+                <field name="new_value" string="Nivel Nuevo"/>
+                <field name="new_category" widget="badge"
+                       decoration-danger="new_category == 'high'"
+                       decoration-warning="new_category == 'medium'"
+                       decoration-success="new_category == 'low'"
+                       decoration-muted="new_category == 'not_set'"/>
+                <field name="change_type" string="Cambio"/>
+                <field name="risk_impact" widget="badge"
+                       decoration-success="risk_impact == 'improved'"
+                       decoration-danger="risk_impact == 'worsened'"
+                       decoration-muted="risk_impact == 'neutral'"/>
+                <field name="user_id" string="Usuario"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_customer_risk_history_form" model="ir.ui.view">
+        <field name="name">customer.risk.history.form</field>
+        <field name="model">customer.risk.history</field>
+        <field name="arch" type="xml">
+            <form string="Detalle de Cambio de Riesgo" create="false" edit="false" delete="false">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="partner_id" readonly="1"/>
+                        </h1>
+                        <h3>Cambio de Nivel de Riesgo</h3>
+                    </div>
+
+                    <group>
+                        <group name="change_info">
+                            <field name="change_date" string="Fecha del Cambio"/>
+                            <field name="user_id" string="Usuario"/>
+                            <field name="change_type" string="Tipo de Cambio"/>
+                            <field name="risk_impact" widget="badge"
+                                   decoration-success="risk_impact == 'improved'"
+                                   decoration-danger="risk_impact == 'worsened'"
+                                   decoration-muted="risk_impact == 'neutral'"/>
+                        </group>
+                    </group>
+
+                    <group string="Valores">
+                        <group name="old_values">
+                            <separator string="Valores Anteriores"/>
+                            <label for="old_value" string="Nivel"/>
+                            <div class="o_row">
+                                <field name="old_value" readonly="1" class="oe_inline"/>
+                                <span class="oe_inline" style="margin-left: 5px;">/ 100</span>
+                            </div>
+                            <field name="old_category" widget="badge"
+                                   decoration-danger="old_category == 'high'"
+                                   decoration-warning="old_category == 'medium'"
+                                   decoration-success="old_category == 'low'"
+                                   decoration-muted="old_category == 'not_set'"/>
+                        </group>
+
+                        <group name="new_values">
+                            <separator string="Valores Nuevos"/>
+                            <label for="new_value" string="Nivel"/>
+                            <div class="o_row">
+                                <field name="new_value" readonly="1" class="oe_inline"/>
+                                <span class="oe_inline" style="margin-left: 5px;">/ 100</span>
+                            </div>
+                            <field name="new_category" widget="badge"
+                                   decoration-danger="new_category == 'high'"
+                                   decoration-warning="new_category == 'medium'"
+                                   decoration-success="new_category == 'low'"
+                                   decoration-muted="new_category == 'not_set'"/>
+                        </group>
+                    </group>
+
+                    <separator string="Notas"/>
+                    <field name="notes" readonly="1" nolabel="1"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_customer_risk_history_search" model="ir.ui.view">
+        <field name="name">customer.risk.history.search</field>
+        <field name="model">customer.risk.history</field>
+        <field name="arch" type="xml">
+            <search string="Buscar Historial de Riesgo">
+                <field name="partner_id" string="Cliente"/>
+                <field name="user_id" string="Usuario"/>
+                <field name="change_date" string="Fecha"/>
+                
+                <filter name="today" string="Hoy" 
+                        domain="[('change_date', '&gt;=', datetime.datetime.combine(context_today(), datetime.time(0,0,0)))]"/>
+                
+                <separator/>
+                <filter name="improved" string="Mejoras" domain="[('risk_impact', '=', 'improved')]"/>
+                <filter name="worsened" string="Empeoramientos" domain="[('risk_impact', '=', 'worsened')]"/>
+                
+                <group expand="0" string="Agrupar por">
+                    <filter name="group_partner" string="Cliente" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_user" string="Usuario" context="{'group_by': 'user_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_customer_risk_history" model="ir.actions.act_window">
+        <field name="name">Historial de Riesgo</field>
+        <field name="res_model">customer.risk.history</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'search_default_this_month': 1}</field>
+    </record>
+
+    <menuitem id="menu_customer_risk_history"
+              name="Historial de Riesgo"
+              parent="sale.sale_menu_root"
+              action="action_customer_risk_history"
+              sequence="50"/>
+
+</odoo>

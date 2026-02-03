@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_order_form_risk_control" model="ir.ui.view">
+        <field name="name">sale.order.form.risk.control</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="partner_risk_level" invisible="1"/>
+                <field name="partner_risk_category" invisible="1"/>
+                <field name="partner_risk_color" invisible="1"/>
+                <field name="can_confirm_order" invisible="1"/>
+            </xpath>
+
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="risk_warning_message" 
+                       widget="html" 
+                       nolabel="1" 
+                       colspan="2"
+                       invisible="not risk_warning_message"/>
+            </xpath>
+
+            <xpath expr="//button[@name='action_confirm']" position="attributes">
+                <attribute name="invisible">state not in ('draft', 'sent') or not can_confirm_order</attribute>
+            </xpath>
+
+            <xpath expr="//button[@name='action_confirm']" position="after">
+                <button name="action_view_partner_risk" 
+                        string="Ver Info. Riesgo Cliente" 
+                        type="object" 
+                        class="btn-danger"
+                        invisible="state not in ('draft', 'sent') or can_confirm_order">
+                    <i class="fa fa-exclamation-triangle"/> 
+                </button>
+            </xpath>
+
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_partner_risk" 
+                        type="object" 
+                        class="oe_stat_button" 
+                        icon="fa-shield"
+                        invisible="partner_risk_category == 'not_set'">
+                    <div class="o_field_widget o_stat_info">
+                        <span class="o_stat_text">Riesgo Cliente</span>
+                        <span class="o_stat_value">
+                            <field name="partner_risk_level" widget="statinfo"/>
+                        </span>
+                    </div>
+                </button>
+            </xpath>
+
+            <xpath expr="//sheet" position="before">
+                <div class="alert alert-danger" role="alert" style="margin-bottom: 0;"
+                     invisible="partner_risk_category != 'high'">
+                    <div class="row">
+                        <div class="col-md-10">
+                            <strong><i class="fa fa-ban"/> 🔴 CLIENTE DE ALTO RIESGO</strong>
+                            <span style="margin-left: 15px;">Nivel: <strong><field name="partner_risk_level" readonly="1" class="oe_inline"/>/100</strong></span>
+                        </div>
+                        <div class="col-md-2 text-right">
+                             <button name="action_view_partner_risk" string="Ver Detalles" type="object" class="btn btn-sm btn-light"/>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert alert-warning" role="alert" style="margin-bottom: 0;"
+                     invisible="partner_risk_category != 'medium'">
+                    <div class="row">
+                        <div class="col-md-10">
+                            <strong><i class="fa fa-exclamation-triangle"/> 🟡 CLIENTE DE RIESGO MEDIO</strong>
+                            <span style="margin-left: 15px;">Nivel: <strong><field name="partner_risk_level" readonly="1" class="oe_inline"/>/100</strong></span>
+                        </div>
+                        <div class="col-md-2 text-right">
+                             <button name="action_view_partner_risk" string="Ver Detalles" type="object" class="btn btn-sm btn-light"/>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert alert-success" role="alert" style="margin-bottom: 0;"
+                     invisible="partner_risk_category != 'low'">
+                    <div class="row">
+                        <div class="col-md-10">
+                            <strong><i class="fa fa-check-circle"/> 🟢 CLIENTE DE BAJO RIESGO</strong>
+                            <span style="margin-left: 15px;">Nivel: <strong><field name="partner_risk_level" readonly="1" class="oe_inline"/>/100</strong></span>
+                        </div>
+                        <div class="col-md-2 text-right">
+                             <button name="action_view_partner_risk" string="Ver Detalles" type="object" class="btn btn-sm btn-light"/>
+                        </div>
+                    </div>
+                </div>
+            </xpath>
+
+            <xpath expr="//notebook" position="inside">
+                <page name="risk_information" 
+                      string="Info. Riesgo Cliente"
+                      invisible="partner_risk_category == 'not_set'">
+                    
+                    <group>
+                        <group name="risk_details">
+                            <label for="partner_risk_level" string="Nivel de Riesgo del Cliente"/>
+                            <div class="o_row">
+                                <field name="partner_risk_level" readonly="1" class="oe_inline"/>
+                                <span class="oe_inline" style="margin-left: 5px;">/ 100</span>
+                            </div>
+                            
+                            <field name="partner_risk_category" 
+                                   widget="badge"
+                                   decoration-danger="partner_risk_category == 'high'"
+                                   decoration-warning="partner_risk_category == 'medium'"
+                                   decoration-success="partner_risk_category == 'low'"/>
+                        </group>
+
+                        <group name="risk_actions">
+                            <button name="action_view_partner_risk" 
+                                    string="Abrir Ficha del Cliente" 
+                                    type="object" 
+                                    class="btn-primary"
+                                    icon="fa-external-link"/>
+                        </group>
+                    </group>
+
+                    <separator string="Mensaje de Validación"/>
+                    <field name="risk_warning_message" 
+                           widget="html" 
+                           nolabel="1"
+                           readonly="1"/>
+                </page>
+            </xpath>
+
+        </field>
+    </record>
+
+    <record id="view_order_tree_risk_control" model="ir.ui.view">
+        <field name="name">sale.order.tree.risk.control</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_quotation_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="partner_risk_level" optional="hide" string="Riesgo"/>
+                <field name="partner_risk_category" widget="badge" optional="show"
+                       decoration-danger="partner_risk_category == 'high'"
+                       decoration-warning="partner_risk_category == 'medium'"
+                       decoration-success="partner_risk_category == 'low'"
+                       decoration-muted="partner_risk_category == 'not_set'"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_sales_order_filter_risk" model="ir.ui.view">
+        <field name="name">sale.order.search.risk</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_sales_order_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <separator/>
+                <filter name="risk_high" string="Clientes Riesgo Alto" 
+                        domain="[('partner_risk_category', '=', 'high')]"/>
+                <filter name="risk_medium" string="Clientes Riesgo Medio" 
+                        domain="[('partner_risk_category', '=', 'medium')]"/>
+                <filter name="risk_low" string="Clientes Riesgo Bajo" 
+                        domain="[('partner_risk_category', '=', 'low')]"/>
+                <filter name="risk_not_set" string="Riesgo No Configurado" 
+                        domain="[('partner_risk_category', '=', 'not_set')]"/>
+                <separator/>
+                <group expand="0" string="Agrupar por">
+                    <filter name="group_risk" string="Nivel de Riesgo" 
+                            context="{'group_by': 'partner_risk_category'}"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>
